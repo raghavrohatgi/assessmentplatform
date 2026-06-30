@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mindspark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23F47C57'/><text y='22' x='6' font-size='20' font-family='Arial' font-weight='bold' fill='white'>M</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+
+<!-- ── Math stack (spec-mcq §2.4 — session 2 of MCQ prototype) ──
+     MathLive provides the <math-field> web component for WYSIWYG LaTeX authoring.
+     MathJax types `$..$` (inline) and `\[..\]` (display) in preview / checklist panes.
+     Production target per spec is MathJax 4; prototype uses MathJax 3.2 (stable CDN).
+     Graceful fallback: if either CDN fails, math block falls back to a plain text input. -->
+<script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.105.2/mathlive.min.js"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath:  [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$','$$'], ['\\[', '\\]']],
+      processEscapes: true,
+    },
+    options: {
+      skipHtmlTags: ['script','noscript','style','textarea','pre','code','math-field'],
+      renderActions: { addMenu: [] },
+    },
+    startup: { typeset: false },
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<!-- ── App Shell ── -->
+<div class="app-shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left" id="breadcrumb">Home</div>
+      <div class="topbar-right">
+        <div class="acc-btn" id="acc-btn" onclick="accToggleMenu(event)" title="Accessibility"><svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg></div>
+        <div class="ann-btn" id="ann-btn" onclick="toggleAnn()" title="Announcements"><svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><div class="ann-count" id="ann-count">0</div></div>
+        <div class="notif-btn" id="notif-btn" onclick="toggleNotif()" title="Notifications"><svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><div class="notif-count" id="notif-count">3</div></div>
+        <div class="user-btn" id="user-btn" onclick="toggleUserMenu(event)" title="Account">
+          <div class="user-avatar" id="user-avatar-top"></div>
+          <span class="user-name" id="user-name-top"></span>
+          <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+    </header>
+    <div class="content">
+
+      <!-- SCREEN: home -->
+      <div class="screen active" id="screen-home">
+        <div id="home-root"></div>
+      </div>
+
+      <!-- SCREEN: my-tests -->
+      <div class="screen" id="screen-my-tests">
+        <div class="page-hdr">
+          <div><div class="page-title">My Tests</div><div class="page-sub">Every test you've made — track where each one is</div></div>
+          <div class="row gap3">
+            <button class="btn btn-ghost btn-sm" id="list-toggle-btn" onclick="toggleListView()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg> List View</button>
+            <button class="btn btn-coral" onclick="navTo('create-test')"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Create a Test</button>
+          </div>
+        </div>
+        <div id="tests-scope"></div>
+        <div id="tests-inbox"></div>
+        <div class="filter-bar">
+          <div class="search-box"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="tests-search" placeholder="Search tests…" oninput="filterTests()"></div>
+          <select class="filter-select" id="tests-subject-filter" onchange="filterTests()"><option value="">All Subjects</option><option>Mathematics</option><option>Science</option><option>English</option></select>
+          <select class="filter-select" id="tests-grade-filter" onchange="filterTests()"><option value="">All Grades</option><option>Grade 5A</option><option>Grade 5B</option><option>Grade 6A</option><option>Grade 6B</option><option>Grade 7A</option></select>
+        </div>
+        <div id="tests-groupby" class="groupby-bar"></div>
+        <div id="tests-board">
+          <div id="tests-pipeline" class="pipeline-wrap"></div>
+          <div id="tests-recent-results"></div>
+        </div>
+        <div id="tests-list" style="display:none;flex-direction:column;gap:8px;"></div>
+        <div id="tests-archive"></div>
+      </div>
+
+      <!-- SCREEN: create-test -->
+      <div class="screen" id="screen-create-test">
+        <div class="page-hdr">
+          <div><div class="page-title">Create a Test</div><div class="page-sub">Set it up once — your students get notified automatically</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="navTo('my-tests')">✕ Cancel</button>
+        </div>
+        <div class="wizard-wrap">
+          <div class="wizard-hdr">
+            <div class="step-track" id="create-step-track"></div>
+            <div class="autosave-note" id="create-autosave">✦ Draft auto-saved</div>
+          </div>
+          <div class="wizard-body" id="create-wizard-body"></div>
+          <div class="wizard-footer">
+            <button class="btn btn-ghost" id="create-prev-btn" onclick="wizardPrev()" style="visibility:hidden">← Back</button>
+            <span class="text-muted" id="create-step-counter">Step 1 of 6</span>
+            <button class="btn btn-coral" id="create-next-btn" onclick="wizardNext()">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN: templates -->
+      <div class="screen" id="screen-templates">
+        <div class="page-hdr">
+          <div><div class="page-title">Blueprints</div><div class="page-sub">Reusable sampling plans · ctp-02 §2.6 · curriculum × Bloom × difficulty × type × marks</div></div>
+          <button class="btn btn-coral" onclick="showCreateTemplate()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New Blueprint</button>
+        </div>
+        <div id="templates-root"></div>
+      </div>
+
+      <!-- SCREEN: bank -->
+      <div class="screen" id="screen-bank">
+        <div class="page-hdr">
+          <div><div class="page-title">Question Bank</div><div class="page-sub">Questions you've written — use in any test, share with your school</div></div>
+          <button class="btn btn-coral" onclick="navTo('create-question')"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Create Question</button>
+        </div>
+        <div class="tab-bar">
+          <div class="tab active" onclick="switchBankTab('mine',this)">My Questions <span style="font-size:11px;color:var(--muted)" id="bank-mine-count">(47)</span></div>
+          <div class="tab" onclick="switchBankTab('school',this)">School Bank <span style="font-size:11px;color:var(--muted)">(312)</span></div>
+          <div class="tab" onclick="switchBankTab('ei',this)">EI Bank <span style="font-size:11px;color:var(--muted)">(2,847)</span></div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="bank-search" placeholder="Search questions…" oninput="filterBank()"></div>
+          <select class="filter-select" id="bank-type" onchange="filterBank()"><option value="">All Types</option><option>MCQ</option><option>True/False</option></select>
+          <select class="filter-select" id="bank-diff" onchange="filterBank()"><option value="">All Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+          <select class="filter-select" id="bank-topic" onchange="filterBank()"><option value="">All Topics</option><option>Fractions</option><option>Area & Perimeter</option><option>Numbers</option></select>
+          <select class="filter-select" id="bank-framework" onchange="filterBank()"><option value="">All Frameworks</option><option value="NCERT-LO-2017">NCERT LO 2017</option><option value="CBSE-CBE-2024">CBSE CBE 2024</option></select>
+          <select class="filter-select" id="bank-chapter" onchange="filterBank()"><option value="">All Chapters</option><option value="ncert-m5-ch3">NCERT — Ch 3: Fractions</option><option value="ncert-m5-ch4">NCERT — Ch 4: Geometry</option><option value="ncert-m5-ch5">NCERT — Ch 5: Numbers</option><option value="cbse-m5-ch3">CBSE — Ch 3: Fractions & Decimals</option><option value="cbse-m5-ch4">CBSE — Ch 4: Spatial Sense</option><option value="cbse-m5-ch5">CBSE — Ch 5: Number Sense</option></select>
+          <select class="filter-select" id="bank-verdict" onchange="filterBank()" title="Filter by AI psychometric verdict"><option value="">All Verdicts</option><option value="promote">⬆️ Promote candidates</option><option value="keep">✓ Keep</option><option value="revise">✎ Revise</option><option value="retire">🗑️ Retire</option></select>
+          <select class="filter-select" id="bank-promo" onchange="filterBank()" title="Filter by school-promotion status"><option value="">All Statuses</option><option value="pending">⏳ Pending school review</option><option value="rejected">✗ Rejected</option><option value="none">📝 No request</option></select>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-2);padding:0 8px;border:1.5px solid var(--border);border-radius:var(--r-md);cursor:pointer;background:var(--surface)"><input type="checkbox" id="bank-untagged" onchange="filterBank()" style="accent-color:var(--coral)">Untagged only</label>
+        </div>
+        <div id="bank-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- SCREEN: results -->
+      <div class="screen" id="screen-results">
+        <div class="page-hdr">
+          <div><div class="page-title">Results & Analysis</div><div class="page-sub">See how your class did — every student, every question</div></div>
+          <div class="row gap3">
+            <select class="filter-select" id="results-test-select" onchange="loadResults()">
+              <option value="t3">Gr5 Maths — Fortnightly #3 · May 8</option>
+              <option value="t4">Fractions Chapter Test · May 5</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="toast('Downloading PDF report…','info')"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Export PDF</button>
+          </div>
+        </div>
+        <div id="results-root"></div>
+      </div>
+
+      <!-- SCREEN: students -->
+      <div class="screen" id="screen-students">
+        <div class="page-hdr">
+          <div><div class="page-title">My Students</div><div class="page-sub">See how each student is progressing across all tests</div></div>
+        </div>
+        <div class="tab-bar" id="students-tabs"></div>
+        <div id="students-root"></div>
+      </div>
+
+      <!-- SCREEN: create-question -->
+      <div class="screen" id="screen-create-question">
+        <div class="page-hdr">
+          <div><div class="page-title">Create Question</div><div class="page-sub">New question saved as v1 in your private bank</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="navTo('bank')">✕ Cancel</button>
+        </div>
+        <div id="create-q-root"></div>
+      </div>
+
+      <!-- SCREEN: translate (MCQ translation workflow) -->
+      <div class="screen" id="screen-translate">
+        <div id="translate-root"></div>
+      </div>
+
+      <!-- SCREEN: school-home -->
+      <div class="screen" id="screen-school-home">
+        <div id="school-home-root"></div>
+      </div>
+
+      <!-- SCREEN: student-home -->
+      <div class="screen" id="screen-student-home">
+        <div id="student-home-root"></div>
+      </div>
+
+      <!-- SCREEN: student-tests -->
+      <div class="screen" id="screen-student-tests">
+        <div class="page-hdr"><div><div class="page-title">Tests to Take</div><div class="page-sub">Live and scheduled tests for your section</div></div></div>
+        <div id="student-tests-root"></div>
+      </div>
+
+      <!-- SCREEN: student-reports -->
+      <div class="screen" id="screen-student-reports">
+        <div class="page-hdr"><div><div class="page-title">My Reports</div><div class="page-sub">Your past test results · trouble spots · trends across subjects</div></div></div>
+        <div id="student-reports-root"></div>
+      </div>
+
+      <!-- SCREEN: student-report-detail -->
+      <div class="screen" id="screen-student-report-detail">
+        <div id="student-report-detail-root"></div>
+      </div>
+
+      <!-- SCREEN: student-topics (Surface 3a — mastery grid) -->
+      <div class="screen" id="screen-student-topics">
+        <div class="page-hdr"><div><div class="page-title">My Progress</div><div class="page-sub">Topic mastery across all your attempts · click a tile for the detail view</div></div></div>
+        <div id="student-topics-root"></div>
+      </div>
+
+      <!-- SCREEN: student-topic-detail (Surface 3b) -->
+      <div class="screen" id="screen-student-topic-detail">
+        <div id="student-topic-detail-root"></div>
+      </div>
+
+      <!-- SCREEN: student-retry (V2 §7.6 + §7.2 — Retry with hints) -->
+      <div class="screen" id="screen-student-retry">
+        <div id="student-retry-root"></div>
+      </div>
+
+      <!-- SCREEN: student-retry-summary -->
+      <div class="screen" id="screen-student-retry-summary">
+        <div class="page-hdr"><div><div class="page-title">Retry summary</div><div class="page-sub">How you did vs your original attempt</div></div></div>
+        <div id="student-retry-summary-root"></div>
+      </div>
+
+      <!-- SCREEN: test-runtime — student test-taking takeover (ctp-04 §2.1) -->
+      <div class="screen" id="screen-test-runtime">
+        <div id="test-runtime-root"></div>
+      </div>
+
+      <!-- SCREEN: profile -->
+      <div class="screen" id="screen-profile">
+        <div id="profile-root"></div>
+      </div>
+
+      <!-- SCREEN: teachers -->
+      <div class="screen" id="screen-teachers">
+        <div class="page-hdr">
+          <div><div class="page-title">Teachers</div><div class="page-sub">Activity across Springfield High School this month</div></div>
+        </div>
+        <div id="teachers-root"></div>
+      </div>
+
+      <!-- SCREEN: students-admin -->
+      <div class="screen" id="screen-students-admin">
+        <div class="page-hdr">
+          <div><div class="page-title">Students</div><div class="page-sub">Manage student roster across sections</div></div>
+        </div>
+        <div id="students-admin-root"></div>
+      </div>
+
+      <!-- SCREEN: sections -->
+      <div class="screen" id="screen-sections">
+        <div class="page-hdr">
+          <div><div class="page-title">Sections</div><div class="page-sub">Class groupings — students, teachers, performance</div></div>
+        </div>
+        <div id="sections-root"></div>
+      </div>
+
+      <!-- SCREEN: section-detail -->
+      <div class="screen" id="screen-section-detail">
+        <div id="section-detail-root"></div>
+      </div>
+
+      <!-- SCREEN: activity-log -->
+      <div class="screen" id="screen-activity-log">
+        <div class="page-hdr">
+          <div><div class="page-title">Activity Log</div><div class="page-sub">Recent admin actions across the school</div></div>
+        </div>
+        <div id="activity-log-root"></div>
+      </div>
+
+      <!-- SCREEN: year-operations -->
+      <div class="screen" id="screen-year-operations">
+        <div id="year-operations-root"></div>
+      </div>
+
+      <!-- SCREEN: announcements (admin view) -->
+      <div class="screen" id="screen-announcements">
+        <div id="announcements-root"></div>
+      </div>
+
+      <!-- SCREEN: my-announcements (recipient view) -->
+      <div class="screen" id="screen-my-announcements">
+        <div class="page-hdr">
+          <div><div class="page-title">Announcements</div><div class="page-sub">Posts from school administration relevant to you</div></div>
+        </div>
+        <div id="my-announcements-root"></div>
+      </div>
+
+      <!-- SCREEN: approvals -->
+      <div class="screen" id="screen-approvals">
+        <div class="page-hdr">
+          <div><div class="page-title">Scope Approvals</div><div class="page-sub">Questions teachers have shared with the school bank</div></div>
+        </div>
+        <div id="approvals-root"></div>
+      </div>
+
+      <!-- SCREEN: school-reports -->
+      <div class="screen" id="screen-school-reports">
+        <div class="page-hdr">
+          <div><div class="page-title">School Reports</div><div class="page-sub">Cross-class performance comparison</div></div>
+        </div>
+        <div id="school-reports-root"></div>
+      </div>
+
+      <!-- SCREEN: ei-home -->
+      <div class="screen" id="screen-ei-home">
+        <div id="ei-home-root"></div>
+      </div>
+
+      <!-- SCREEN: flags -->
+      <div class="screen" id="screen-flags">
+        <div class="page-hdr">
+          <div><div class="page-title">Feature Flags</div><div class="page-sub">Control which features are available across the platform</div></div>
+        </div>
+        <div id="flags-root"></div>
+      </div>
+
+      <!-- SCREEN: ei-bank -->
+      <div class="screen" id="screen-ei-bank">
+        <div class="page-hdr">
+          <div><div class="page-title">EI Question Bank</div><div class="page-sub">2,847 questions across all grades and subjects</div></div>
+        </div>
+        <div id="ei-bank-root"></div>
+      </div>
+
+      <!-- SCREEN: ei-groups -->
+      <div class="screen" id="screen-ei-groups">
+        <div class="page-hdr">
+          <div><div class="page-title">Groups & Schools</div><div class="page-sub">Oversight surface for school chains, Ei-curated networks, and boards</div></div>
+        </div>
+        <div id="ei-groups-root"></div>
+      </div>
+
+      <!-- SCREEN: test-detail -->
+      <div class="screen" id="screen-test-detail">
+        <div id="test-detail-root"></div>
+      </div>
+
+      <!-- SCREEN: eval-queue -->
+      <div class="screen" id="screen-eval-queue">
+        <div class="page-hdr">
+          <div><div class="page-title">Evaluation Queue</div><div class="page-sub">Review student responses — approve AI suggestions or set your own score</div></div>
+          <div class="row gap3">
+            <span id="eval-pending-badge" style="background:var(--coral-l);color:var(--coral-d);font-size:12px;font-weight:700;padding:5px 14px;border-radius:var(--r-pill);border:1.5px solid #FDBA74">12 pending</span>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('my-tests')">← My Tests</button>
+          </div>
+        </div>
+        <div id="eval-root"></div>
+      </div>
+
+      <!-- SCREEN: create-template -->
+      <div class="screen" id="screen-create-template">
+        <div class="page-hdr">
+          <div><div class="page-title">Blueprint Builder</div><div class="page-sub">Define a reusable sampling plan — cells of (chapter × Bloom × difficulty × type × marks)</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="bpExitGuard()">✕ Cancel</button>
+        </div>
+        <div id="create-template-root"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- Accessibility Menu -->
+<div class="acc-menu" id="acc-menu"></div>
+
+<!-- Notification Dropdown -->
+<div class="notif-dropdown" id="notif-dropdown">
+  <div style="padding:14px 16px 10px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-family:var(--head);font-size:14px;font-weight:700;">Notifications</span>
+    <span style="font-size:11px;font-weight:700;color:var(--coral);cursor:pointer;" onclick="markAllRead()">Mark all read</span>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- Announcements Dropdown -->
+<div class="ann-dropdown" id="ann-dropdown">
+  <div style="padding:14px 16px 10px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <div>
+      <div style="font-family:var(--head);font-size:14px;font-weight:700;">Announcements</div>
+      <div id="ann-dropdown-sub" style="font-size:11px;color:var(--text-2);margin-top:2px;">From your school admin</div>
+    </div>
+    <span style="font-size:11px;font-weight:700;color:var(--coral);cursor:pointer;" onclick="markAllAnnouncementsRead()">Mark all read</span>
+  </div>
+  <div id="ann-list" style="max-height:380px;overflow-y:auto"></div>
+  <div style="padding:10px 14px;border-top:1.5px solid var(--border);background:var(--bg)">
+    <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center" onclick="closeAnn();navTo('my-announcements')">View all announcements →</button>
+  </div>
+</div>
+
+<!-- User Dropdown -->
+<div class="user-dropdown" id="user-dropdown">
+  <div id="user-dropdown-header" style="padding:14px 16px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:10px"></div>
+  <div class="user-dropdown-item" onclick="navTo('profile');closeUserMenu()">
+    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>View Profile</span>
+  </div>
+  <div class="user-dropdown-item" onclick="accToggleMenu(event);closeUserMenu()">
+    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg>
+    <span>Accessibility</span>
+  </div>
+  <div class="user-dropdown-item user-dropdown-danger" onclick="logout()">
+    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+    <span>Sign out</span>
+  </div>
+</div>
+
+<!-- Student Response Sheet Modal -->
+<div class="modal-overlay" id="response-modal">
+  <div class="modal" style="width:680px;max-width:96vw;max-height:88vh;">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="response-modal-title">Student Response Sheet</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="response-modal-sub"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('response-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body" id="response-modal-body" style="max-height:70vh;"></div>
+  </div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal-overlay" id="student-detail-modal">
+  <div class="modal" style="width:640px;max-width:96vw;max-height:88vh;">
+    <div class="modal-hdr">
+      <div class="modal-title" id="student-detail-title">Student Detail</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('student-detail-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body" id="student-detail-body" style="max-height:70vh;"></div>
+  </div>
+</div>
+
+<!-- Teacher Edit / Add Modal -->
+<div class="modal-overlay" id="teacher-modal">
+  <div class="modal" style="width:560px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div class="modal-title" id="teacher-modal-title">Edit Teacher</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('teacher-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="teacher-modal-id">
+      <div class="form-group">
+        <label class="form-label" for="teacher-modal-name">Full Name</label>
+        <input class="form-input" id="teacher-modal-name" type="text" placeholder="e.g. Priya Singh">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="teacher-modal-email">Email</label>
+        <input class="form-input" id="teacher-modal-email" type="email" placeholder="teacher@school.edu">
+      </div>
+      <div class="form-group" style="margin-top:8px">
+        <label class="form-label">Roles</label>
+        <div id="teacher-modal-roles" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">A person can hold multiple roles — e.g. a principal who also teaches Maths.</div>
+      </div>
+      <div class="form-group" id="teacher-modal-assignments-block" style="margin-top:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <label class="form-label" style="margin:0">Teaching Assignments</label>
+          <button type="button" class="btn btn-ghost btn-xs" onclick="addTeacherAssignmentRow()">+ Add assignment</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr 1.4fr auto;gap:8px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-family:var(--head);margin-bottom:6px;padding:0 2px">
+          <span>Grade</span><span>Sections</span><span>Subject</span><span></span>
+        </div>
+        <div id="teacher-modal-assignments-list"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Sections accept comma-separated letters (e.g. <code style="font-family:var(--mono);background:var(--bg);padding:1px 5px;border-radius:3px">A, B</code>). Each grade · section · subject combination must be unique across the school.</div>
+      </div>
+      <div id="teacher-modal-activity" style="margin-top:18px;padding-top:18px;border-top:1.5px solid var(--border)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="teacher-modal-remove" onclick="removeTeacher()">🗑 Remove</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('teacher-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" id="teacher-modal-save" onclick="saveTeacher()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Edit / Add Modal -->
+<div class="modal-overlay" id="student-modal">
+  <div class="modal" style="width:520px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div class="modal-title" id="student-modal-title">Edit Student</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('student-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="student-modal-id">
+      <div class="form-group">
+        <label class="form-label" for="student-modal-name">Full Name</label>
+        <input class="form-input" id="student-modal-name" type="text" placeholder="e.g. Ananya Sharma">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="student-modal-section">Section</label>
+          <select class="form-input" id="student-modal-section"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="student-modal-roll">Roll No.</label>
+          <input class="form-input" id="student-modal-roll" type="text" placeholder="e.g. 12">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="student-modal-email">Email <span style="font-weight:500;color:var(--muted)">(used for student login)</span></label>
+        <input class="form-input" id="student-modal-email" type="email" placeholder="student@school.edu">
+      </div>
+      <div id="student-modal-meta" style="margin-top:18px;padding-top:18px;border-top:1.5px solid var(--border);display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="student-modal-remove" onclick="removeStudent()">🗑 Remove</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('student-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" id="student-modal-save" onclick="saveStudent()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Compose Modal -->
+<div class="modal-overlay" id="ann-compose-modal">
+  <div class="modal" style="width:640px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="ann-compose-title">New Announcement</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px" id="ann-compose-sub">Post a message to the school. Recipients see it on their home screen.</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('ann-compose-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ann-id">
+      <div id="ann-flag-warning" style="display:none"></div>
+      <div class="form-group">
+        <label class="form-label" for="ann-title">Title</label>
+        <input class="form-input" id="ann-title" type="text" maxlength="80" placeholder="e.g. Friday school closure">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ann-body">Message <span style="font-weight:500;color:var(--muted)">(plain text, max 1000 chars)</span></label>
+        <textarea class="form-input" id="ann-body" rows="5" maxlength="1000" placeholder="Write your message…"></textarea>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px"><span id="ann-body-counter">0</span> / 1000</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Audience</label>
+        <div id="ann-audience-options" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <div style="display:flex;gap:10px">
+          <label style="flex:1;display:flex;gap:8px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);cursor:pointer">
+            <input type="radio" name="ann-priority" value="normal" checked style="width:14px;height:14px;accent-color:var(--coral)">
+            <div><div style="font-size:13px;font-weight:600">Normal</div><div style="font-size:11px;color:var(--text-2)">Standard notification</div></div>
+          </label>
+          <label style="flex:1;display:flex;gap:8px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);cursor:pointer">
+            <input type="radio" name="ann-priority" value="urgent" style="width:14px;height:14px;accent-color:var(--red)">
+            <div><div style="font-size:13px;font-weight:600">🚨 Urgent</div><div style="font-size:11px;color:var(--text-2)">Red banner, top of feed</div></div>
+          </label>
+        </div>
+      </div>
+      <div id="ann-preview" style="margin-top:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('ann-compose-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" id="ann-compose-save-btn" onclick="postAnnouncement()">Post Announcement</button>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Readers Modal -->
+<div class="modal-overlay" id="ann-readers-modal">
+  <div class="modal" style="width:520px;max-width:96vw;max-height:80vh;">
+    <div class="modal-hdr">
+      <div class="modal-title" id="ann-readers-title">Read by</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('ann-readers-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body" id="ann-readers-body"></div>
+  </div>
+</div>
+
+<!-- Promote Section Modal -->
+<div class="modal-overlay" id="promote-modal">
+  <div class="modal" style="width:600px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="promote-modal-title">Promote Section</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Move all students from one section to another</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('promote-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">From Section</label>
+          <select class="form-input" id="promote-source" onchange="updatePromotePreview()"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">To Section</label>
+          <select class="form-input" id="promote-target" onchange="updatePromotePreview()"></select>
+        </div>
+      </div>
+      <div id="promote-preview" style="margin-top:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('promote-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" id="promote-execute-btn" onclick="executeSectionPromote()">Promote Students</button>
+    </div>
+  </div>
+</div>
+
+<!-- School Promote Modal -->
+<div class="modal-overlay" id="school-promote-modal">
+  <div class="modal" style="width:680px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">Promote Whole School</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Advance every active section to the next grade in one operation</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('school-promote-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div id="school-promote-preview"></div>
+      <label style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--border);border-radius:var(--r-md);margin-top:14px;cursor:pointer">
+        <input type="checkbox" id="school-promote-rollover" style="margin-top:2px;width:16px;height:16px;accent-color:var(--coral)">
+        <div><div style="font-size:13px;font-weight:700">Also roll over academic year</div><div style="font-size:11px;color:var(--text-2);margin-top:2px">Move current year to history and set the new year. Run alongside promote-school at year-end.</div></div>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('school-promote-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" id="school-promote-execute-btn" onclick="executeSchoolPromote()">Promote School</button>
+    </div>
+  </div>
+</div>
+
+<!-- Section Edit / Add Modal -->
+<div class="modal-overlay" id="section-modal">
+  <div class="modal" style="width:520px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div class="modal-title" id="section-modal-title">Edit Section</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('section-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="section-modal-id">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="section-modal-grade">Grade</label>
+          <select class="form-input" id="section-modal-grade">
+            <option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="section-modal-letter">Section Name</label>
+          <input class="form-input" id="section-modal-letter" type="text" maxlength="30" placeholder="A · 5A · Blue Hawks">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="section-modal-teacher">Class Teacher</label>
+          <select class="form-input" id="section-modal-teacher"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="section-modal-capacity">Capacity</label>
+          <input class="form-input" id="section-modal-capacity" type="number" min="1" max="60" placeholder="32">
+        </div>
+      </div>
+      <div id="section-modal-meta" style="margin-top:18px;padding-top:18px;border-top:1.5px solid var(--border);display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="section-modal-archive" onclick="archiveSection()">📦 Archive</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('section-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" id="section-modal-save" onclick="saveSection()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Bulk Import Modal -->
+<div class="modal-overlay" id="student-bulk-modal">
+  <div class="modal" style="width:640px;max-width:96vw;max-height:92vh;">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">Bulk Import Students</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Paste a roster — one student per line</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('student-bulk-modal')">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="bulk-section">Import into Section</label>
+        <select class="form-input" id="bulk-section"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bulk-text">Roster (one per line, format: <code style="font-family:var(--mono);background:var(--bg);padding:1px 5px;border-radius:3px">Name, RollNo, Email</code>)</label>
+        <textarea class="form-input" id="bulk-text" rows="10" placeholder="Ananya Sharma, 01, ananya.sharma@springfield.edu&#10;Rohan Mehta, 02, rohan.mehta@springfield.edu&#10;Priya Patel, 03&#10;Arjun Iyer"></textarea>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Only <strong>Name</strong> is required. RollNo and Email are optional. Lines with duplicate roll numbers or emails (within the section) will be skipped.</div>
+      </div>
+      <div id="bulk-preview" style="margin-top:10px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('student-bulk-modal')">Cancel</button>
+      <button class="btn btn-coral btn-sm" onclick="runBulkImport()">Import Students</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast-el"><span id="toast-text"></span></div>
+
+<!-- Proto badge -->
+<div class="proto-badge">🎨 Mindspark System · v1.0</div>
+
+<!-- Scripts — load order matters: state first, ui second, then screens, init last -->
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/home.js"></script>
+<script src="js/tests.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/questions.js"></script>
+<!-- Block-based MCQ authoring (spec-mcq v1.1) — loads after legacy questions.js so dispatch can wire in -->
+<script src="js/mcq-blocks.js"></script>
+<script src="js/mcq-validation.js"></script>
+<script src="js/mcq-preview.js"></script>
+<script src="js/mcq-bilingual.js"></script>
+<script src="js/questions-mcq.js"></script>
+<script src="js/translate.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/accessibility.js"></script>
+<script src="js/parent.js"></script>
+<script src="js/curriculum.js"></script>
+<script src="js/psychometrics.js"></script>
+<script src="js/results.js"></script>
+<script src="js/admin-school.js"></script>
+<script src="js/admin-ei.js"></script>
+<script src="js/admin-students.js"></script>
+<script src="js/admin-sections.js"></script>
+<script src="js/admin-activity-log.js"></script>
+<script src="js/admin-year-ops.js"></script>
+<script src="js/admin-announcements.js"></script>
+<script src="js/test-detail.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/student-test.js"></script>
+<script src="js/student-reports.js"></script>
+<script src="js/student-topics.js"></script>
+<script src="js/student-retry.js"></script>
+<script src="js/init.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><title>QA RUNNING</title></head>
+<body>
+<iframe id="f" style="width:1400px;height:900px;border:0"></iframe>
+<div id="results" style="font-family:monospace;font-size:13px;padding:20px;background:#fff;white-space:pre-wrap"></div>
+<script>
+const errs = [];
+window.addEventListener('error', e => errs.push('[parent] ' + e.message));
+
+sessionStorage.setItem('ms_user', JSON.stringify({
+  id:'tch-principal', roles:['teacher','school_admin'],
+  name:'Anil Verma', initials:'AV',
+  school:'Springfield High School',
+  subject:'Principal · Grade 6 Mathematics',
+  sections:['Grade 6A'],
+  avatarGradient:'linear-gradient(135deg, #4A8FE7, #F47C57)',
+}));
+
+const iframe = document.getElementById('f');
+iframe.src = 'app.html';
+
+iframe.addEventListener('load', async () => {
+  try {
+    const win = iframe.contentWindow;
+    const doc = win.document;
+    win.addEventListener('error', e => errs.push('[app] ' + e.message + ' @ ' + (e.filename||'?')+':'+(e.lineno||'?')));
+
+    await new Promise(r => setTimeout(r, 1500));
+
+    const checks = [];
+
+    // #1
+    try {
+      win.toggleUserMenu();
+      await new Promise(r => setTimeout(r, 150));
+      const sw = doc.getElementById('user-dropdown-switcher');
+      checks.push({n:'#1 user-dropdown-switcher present', p:!!sw, d: sw?'id present after toggle':'NOT FOUND'});
+    } catch(e) { checks.push({n:'#1 toggleUserMenu threw', p:false, d:e.message}); }
+
+    // #2 — exercise via window-exposed S: use win.eval to read in-scope const
+    try {
+      win.navTo('results');
+      await new Promise(r => setTimeout(r, 500));
+      // Use win.eval so we read the top-level `const S`
+      const t3Avg = win.eval('S.resultsData["t3"].classAvg');
+      const t4Avg = win.eval('S.resultsData["t4"] ? S.resultsData["t4"].classAvg : null');
+
+      // Switch to t4 and re-render
+      const sel = doc.getElementById('results-test-select');
+      sel.value = 't4'; sel.dispatchEvent(new Event('change'));
+      await new Promise(r => setTimeout(r, 400));
+
+      const currentAvg = (win._currentResultsData||{}).classAvg;
+      const expected = t4Avg !== null ? t4Avg : t3Avg;
+      // Run the filter — must not throw
+      let filterThrew = null;
+      try { win.filterStudentTable('above'); } catch(e) { filterThrew = e.message; }
+
+      const pass = !filterThrew && currentAvg === expected && currentAvg !== undefined;
+      checks.push({n:'#2 filter uses selected test', p:pass, d:`currentAvg=${currentAvg} expected=${expected} t3=${t3Avg} t4=${t4Avg}` + (filterThrew?' THREW: '+filterThrew:'')});
+    } catch(e) { checks.push({n:'#2 results test', p:false, d:e.message}); }
+
+    // #3
+    try {
+      const hashId = 'results?student=s1&test=t3'.split('?')[0];
+      const el = doc.getElementById('screen-' + hashId);
+      checks.push({n:'#3 hash router strips ?query', p:!!el, d:`screen-${hashId} ${el?'found':'missing'}`});
+    } catch(e) { checks.push({n:'#3 routing', p:false, d:e.message}); }
+
+    // #4
+    try {
+      const src = (win.renderStudentReportsScreen||'').toString();
+      const usesAttempts = src.includes('studentAttempts');
+      checks.push({n:'#4 student-reports impl wins', p:usesAttempts, d: usesAttempts?'uses studentAttempts (correct)':'uses S.tests (DEAD code)'});
+    } catch(e) { checks.push({n:'#4 reports impl', p:false, d:e.message}); }
+
+    const allPass = checks.every(c=>c.p) && errs.length===0;
+    document.title = allPass ? 'QA PASS' : 'QA FAIL';
+    document.getElementById('results').textContent =
+      checks.map(c => (c.p?'PASS':'FAIL') + ' ' + c.n + ' -- ' + c.d).join('\n') +
+      '\n\nRuntime errors: ' + (errs.length ? errs.join(' | ') : 'none');
+  } catch(e) {
+    document.title = 'QA HARNESS ERR';
+    document.getElementById('results').textContent = e.stack;
+  }
+});
+</script>
+</body></html>

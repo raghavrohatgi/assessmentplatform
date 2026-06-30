@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mindspark — Sign In</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23F47C57'/><text y='22' x='6' font-size='20' font-family='Arial' font-weight='bold' fill='white'>M</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coral:   #F47C57;
+      --coral-d: #C85E3A;
+      --coral-l: #FFF0EB;
+      --navy:    #1A1A2E;
+      --blue:    #4A8FE7;
+      --green:   #10B981;
+      --purple:  #7C3AED;
+      --amber:   #F59E0B;
+      --border:  #E5E7EB;
+      --muted:   #9CA3AF;
+      --text:    #111827;
+      --text-2:  #6B7280;
+      --head: 'Lexend', sans-serif;
+      --body: 'Nunito', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #FAFAF8;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Mesh background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 10% 20%, rgba(244,124,87,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 90% 80%, rgba(74,143,231,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(124,58,237,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Center container */
+    .login-wrap {
+      width: 100%;
+      max-width: 960px;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Logo + brand */
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #F47C57 0%, #F9A826 100%);
+      box-shadow: 0 6px 0 #C85E3A, 0 8px 16px rgba(244,124,87,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--head); font-weight: 800; font-size: 22px; color: white;
+    }
+    .logo-wordmark {
+      font-family: var(--head);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .brand-tagline {
+      font-family: var(--head);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text-2);
+      letter-spacing: 0.01em;
+    }
+
+    /* Divider */
+    .login-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .login-divider-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-family: var(--head);
+    }
+    .login-divider-sub {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    /* Persona cards grid */
+    .personas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    .persona-card {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .persona-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    .persona-card.teacher::before  { background: linear-gradient(90deg, var(--coral), var(--amber)); }
+    .persona-card.admin::before    { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+    .persona-card.ei::before       { background: linear-gradient(90deg, var(--green), var(--blue)); }
+
+    .persona-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    }
+    .persona-card.teacher:hover { border-color: var(--coral); }
+    .persona-card.admin:hover   { border-color: var(--blue); }
+    .persona-card.ei:hover      { border-color: var(--green); }
+
+    .persona-card:hover::before { opacity: 1; }
+
+    /* Avatar */
+    .persona-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--head);
+      font-weight: 800; font-size: 24px; color: white;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    .persona-card.teacher .persona-avatar { background: linear-gradient(135deg, #F47C57, #F9A826); }
+    .persona-card.admin   .persona-avatar { background: linear-gradient(135deg, #4A8FE7, #7C3AED); }
+    .persona-card.ei      .persona-avatar { background: linear-gradient(135deg, #10B981, #4A8FE7); }
+
+    /* Role pill */
+    .persona-role {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 12px;
+      border-radius: 100px;
+      font-family: var(--head);
+    }
+    .persona-card.teacher .persona-role { background: #FFF0EB; color: var(--coral-d); }
+    .persona-card.admin   .persona-role { background: #EBF3FF; color: #1D4ED8; }
+    .persona-card.ei      .persona-role { background: #D1FAE5; color: #065F46; }
+
+    /* Name & details */
+    .persona-name {
+      font-family: var(--head);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+    }
+    .persona-detail {
+      font-size: 13px;
+      color: var(--text-2);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Login button */
+    .persona-btn {
+      width: 100%;
+      padding: 11px 20px;
+      border-radius: 100px;
+      border: none;
+      font-family: var(--body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .persona-card.teacher .persona-btn { background: var(--coral);  color: white; box-shadow: 0 4px 0 var(--coral-d); }
+    .persona-card.admin   .persona-btn { background: var(--blue);   color: white; box-shadow: 0 4px 0 #2E6BC4; }
+    .persona-card.ei      .persona-btn { background: var(--green);  color: white; box-shadow: 0 4px 0 #059669; }
+    .persona-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed; inset: 0;
+      background: white;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .loading-overlay.show { opacity: 1; pointer-events: all; }
+    .loading-spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--coral);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-family: var(--head); font-size: 15px; font-weight: 600; color: var(--text-2); }
+
+    /* Proto badge */
+    .proto-badge {
+      position: fixed; bottom: 20px; left: 20px;
+      background: rgba(26,26,46,0.85);
+      color: white; font-size: 11px; font-weight: 600;
+      padding: 6px 14px; border-radius: 100px;
+      backdrop-filter: blur(4px);
+      font-family: var(--body);
+    }
+
+    /* Env badge */
+    .env-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .env-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loading-text">Signing in…</div>
+  </div>
+
+  <div class="login-wrap">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="logo-mark">M</div>
+        <span class="logo-wordmark">Mindspark</span>
+      </div>
+      <div class="brand-tagline">Assessment, understood.</div>
+      <div class="env-badge"><div class="env-dot"></div> Assessment Platform · Springfield High School</div>
+    </div>
+
+    <!-- Choose persona -->
+    <div class="login-divider">
+      <div class="login-divider-text">Choose your profile</div>
+      <div class="login-divider-sub">Select who you are to continue to your dashboard</div>
+    </div>
+
+    <!-- Persona cards -->
+    <div class="personas">
+
+      <!-- Teacher -->
+      <div class="persona-card teacher" onclick="login('teacher')">
+        <div class="persona-avatar">RR</div>
+        <div class="persona-role">Teacher</div>
+        <div class="persona-name">Raghav Rohatgi</div>
+        <div class="persona-detail">Grade 5 · Mathematics<br>Springfield High School, Pune</div>
+        <button class="persona-btn">Log in as Teacher →</button>
+      </div>
+
+      <!-- Principal (Teacher + School Admin) -->
+      <div class="persona-card admin" onclick="login('principal')">
+        <div class="persona-avatar">AV</div>
+        <div class="persona-role">Teacher + School Admin</div>
+        <div class="persona-name">Anil Verma</div>
+        <div class="persona-detail">Principal · Teaches Grade 6 Maths<br>Springfield High School, Pune</div>
+        <button class="persona-btn">Log in as Principal →</button>
+      </div>
+
+      <!-- School Admin -->
+      <div class="persona-card admin" onclick="login('school_admin')">
+        <div class="persona-avatar">NK</div>
+        <div class="persona-role">School Admin</div>
+        <div class="persona-name">Nita Kapoor</div>
+        <div class="persona-detail">School Administrator<br>Springfield High School, Pune</div>
+        <button class="persona-btn">Log in as Admin →</button>
+      </div>
+
+      <!-- EI Admin -->
+      <div class="persona-card ei" onclick="login('ei_admin')">
+        <div class="persona-avatar">PM</div>
+        <div class="persona-role">EI Admin</div>
+        <div class="persona-name">Priya Mathur</div>
+        <div class="persona-detail">Platform Administrator<br>EI · All Programmes</div>
+        <button class="persona-btn">Log in as EI Admin →</button>
+      </div>
+
+      <!-- Student -->
+      <div class="persona-card teacher" onclick="login('student')">
+        <div class="persona-avatar">AS</div>
+        <div class="persona-role">Student</div>
+        <div class="persona-name">Ananya Sharma</div>
+        <div class="persona-detail">Grade 5A · Roll No. 12<br>Springfield High School, Pune</div>
+        <button class="persona-btn">Log in as Student →</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="proto-badge">🎨 Mindspark System · Prototype v1.0</div>
+
+  <script>
+    const PERSONAS = {
+      teacher: {
+        id: 'tch1',
+        roles: ['teacher'],
+        name: 'Raghav Rohatgi',
+        initials: 'RR',
+        school: 'Springfield High School',
+        subject: 'Grade 5 · Mathematics',
+        sections: ['Grade 5A', 'Grade 5B'],
+        avatarGradient: 'linear-gradient(135deg, #F47C57, #F9A826)',
+      },
+      principal: {
+        id: 'tch-principal',
+        roles: ['teacher', 'school_admin'],
+        name: 'Anil Verma',
+        initials: 'AV',
+        school: 'Springfield High School',
+        subject: 'Principal · Grade 6 Mathematics',
+        sections: ['Grade 6A'],
+        avatarGradient: 'linear-gradient(135deg, #4A8FE7, #F47C57)',
+      },
+      school_admin: {
+        id: 'admin-nita',
+        roles: ['school_admin'],
+        name: 'Nita Kapoor',
+        initials: 'NK',
+        school: 'Springfield High School',
+        subject: 'School Administrator',
+        sections: [],
+        avatarGradient: 'linear-gradient(135deg, #4A8FE7, #7C3AED)',
+      },
+      ei_admin: {
+        id: 'admin-priya',
+        roles: ['ei_admin'],
+        name: 'Priya Mathur',
+        initials: 'PM',
+        school: 'EI Platform',
+        subject: 'Platform Administrator',
+        sections: [],
+        avatarGradient: 'linear-gradient(135deg, #10B981, #4A8FE7)',
+      },
+      student: {
+        id: 's1',
+        roles: ['student'],
+        name: 'Ananya Sharma',
+        initials: 'AS',
+        school: 'Springfield High School',
+        subject: 'Grade 5A',
+        sections: ['Grade 5A'],
+        avatarGradient: 'linear-gradient(135deg, #7C3AED, #F47C57)',
+      },
+    };
+
+    function login(role) {
+      const persona = PERSONAS[role];
+      sessionStorage.setItem('ms_user', JSON.stringify(persona));
+
+      const overlay = document.getElementById('loading-overlay');
+      const text = document.getElementById('loading-text');
+      text.textContent = `Signing in as ${persona.name}…`;
+      overlay.classList.add('show');
+
+      setTimeout(() => { window.location.href = 'app.html'; }, 900);
+    }
+
+    // If already logged in, go straight to app
+    if (sessionStorage.getItem('ms_user')) {
+      window.location.href = 'app.html';
+    }
+  </script>
+</body>
+</html>
