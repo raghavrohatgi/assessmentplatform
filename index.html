@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mindspark — Sign In</title>
+  <title>Assessment Platform — Sign In</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23F47C57'/><text y='22' x='6' font-size='20' font-family='Arial' font-weight='bold' fill='white'>M</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,7 +152,7 @@
     }
     .persona-card.teacher::before  { background: linear-gradient(90deg, var(--coral), var(--amber)); }
     .persona-card.admin::before    { background: linear-gradient(90deg, var(--blue), var(--purple)); }
-    .persona-card.ei::before       { background: linear-gradient(90deg, var(--green), var(--blue)); }
+    .persona-card.system::before       { background: linear-gradient(90deg, var(--green), var(--blue)); }
 
     .persona-card:hover {
       transform: translateY(-4px);
@@ -160,7 +160,7 @@
     }
     .persona-card.teacher:hover { border-color: var(--coral); }
     .persona-card.admin:hover   { border-color: var(--blue); }
-    .persona-card.ei:hover      { border-color: var(--green); }
+    .persona-card.system:hover      { border-color: var(--green); }
 
     .persona-card:hover::before { opacity: 1; }
 
@@ -176,7 +176,7 @@
     }
     .persona-card.teacher .persona-avatar { background: linear-gradient(135deg, #F47C57, #F9A826); }
     .persona-card.admin   .persona-avatar { background: linear-gradient(135deg, #4A8FE7, #7C3AED); }
-    .persona-card.ei      .persona-avatar { background: linear-gradient(135deg, #10B981, #4A8FE7); }
+    .persona-card.system      .persona-avatar { background: linear-gradient(135deg, #10B981, #4A8FE7); }
 
     /* Role pill */
     .persona-role {
@@ -190,7 +190,7 @@
     }
     .persona-card.teacher .persona-role { background: #FFF0EB; color: var(--coral-d); }
     .persona-card.admin   .persona-role { background: #EBF3FF; color: #1D4ED8; }
-    .persona-card.ei      .persona-role { background: #D1FAE5; color: #065F46; }
+    .persona-card.system      .persona-role { background: #D1FAE5; color: #065F46; }
 
     /* Name & details */
     .persona-name {
@@ -225,7 +225,7 @@
     }
     .persona-card.teacher .persona-btn { background: var(--coral);  color: white; box-shadow: 0 4px 0 var(--coral-d); }
     .persona-card.admin   .persona-btn { background: var(--blue);   color: white; box-shadow: 0 4px 0 #2E6BC4; }
-    .persona-card.ei      .persona-btn { background: var(--green);  color: white; box-shadow: 0 4px 0 #059669; }
+    .persona-card.system      .persona-btn { background: var(--green);  color: white; box-shadow: 0 4px 0 #059669; }
     .persona-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
 
     /* Loading overlay */
@@ -291,7 +291,7 @@
     <div class="brand">
       <div class="brand-logo">
         <div class="logo-mark">M</div>
-        <span class="logo-wordmark">Mindspark</span>
+        <span class="logo-wordmark">Assessment Platform</span>
       </div>
       <div class="brand-tagline">Assessment, understood.</div>
       <div class="env-badge"><div class="env-dot"></div> Assessment Platform · Springfield High School</div>
@@ -333,13 +333,13 @@
         <button class="persona-btn">Log in as Admin →</button>
       </div>
 
-      <!-- EI Admin -->
-      <div class="persona-card ei" onclick="login('ei_admin')">
+      <!-- System Admin -->
+      <div class="persona-card system" onclick="login('system_admin')">
         <div class="persona-avatar">PM</div>
-        <div class="persona-role">EI Admin</div>
+        <div class="persona-role">System Admin</div>
         <div class="persona-name">Priya Mathur</div>
-        <div class="persona-detail">Platform Administrator<br>EI · All Programmes</div>
-        <button class="persona-btn">Log in as EI Admin →</button>
+        <div class="persona-detail">Platform Administrator<br>System · All Programmes</div>
+        <button class="persona-btn">Log in as System Admin →</button>
       </div>
 
       <!-- Student -->
@@ -355,7 +355,7 @@
 
   </div>
 
-  <div class="proto-badge">🎨 Mindspark System · Prototype v1.0</div>
+  <div class="proto-badge">🎨 Assessment Platform · Prototype v1.0</div>
 
   <script>
     const PERSONAS = {
@@ -389,12 +389,12 @@
         sections: [],
         avatarGradient: 'linear-gradient(135deg, #4A8FE7, #7C3AED)',
       },
-      ei_admin: {
+      system_admin: {
         id: 'admin-priya',
-        roles: ['ei_admin'],
+        roles: ['system_admin'],
         name: 'Priya Mathur',
         initials: 'PM',
-        school: 'EI Platform',
+        school: 'System Platform',
         subject: 'Platform Administrator',
         sections: [],
         avatarGradient: 'linear-gradient(135deg, #10B981, #4A8FE7)',

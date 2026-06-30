@@ -8,8 +8,8 @@ function switchBankTab(tab,el){
   el.classList.add('active'); renderBank();
 }
 function renderBank(){
-  const raw = currentBankTab==='ei'
-    ? [{type:'MCQ',stem:'The square root of 144 is ___?',grade:'Grade 5',subject:'Maths',topic:'Squares & Roots',diff:'Easy',scope:'EI Bank'},{type:'MCQ',stem:'Which planet is closest to the Sun?',grade:'Grade 4',subject:'Science',topic:'Solar System',diff:'Easy',scope:'EI Bank'},{type:'Fill in Blank',stem:'Photosynthesis occurs in the ___ of the leaf.',grade:'Grade 6',subject:'Science',topic:'Plants',diff:'Medium',scope:'EI Bank'}]
+  const raw = currentBankTab==='system'
+    ? [{type:'MCQ',stem:'The square root of 144 is ___?',grade:'Grade 5',subject:'Maths',topic:'Squares & Roots',diff:'Easy',scope:'System Bank'},{type:'MCQ',stem:'Which planet is closest to the Sun?',grade:'Grade 4',subject:'Science',topic:'Solar System',diff:'Easy',scope:'System Bank'},{type:'Fill in Blank',stem:'Photosynthesis occurs in the ___ of the leaf.',grade:'Grade 6',subject:'Science',topic:'Plants',diff:'Medium',scope:'System Bank'}]
     : currentBankTab==='school'
     ? S.questions.filter(q => q.scope === 'school' && !q.retired)
     : S.questions.filter(q => q.scope === 'private' && !q.retired);
@@ -63,7 +63,7 @@ function renderBank(){
         <div style="font-size:14px;font-weight:600;line-height:1.5;margin-bottom:8px">${q.stem}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;align-items:center">
           <span class="tag">${q.grade||'Grade 5'}</span><span class="tag">${q.subject||'Maths'}</span><span class="tag">${q.topic||''}</span>
-          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);background:${q.scope==='EI Bank'?'var(--green-l)':q.scope==='school'||q.scope==='School'?'var(--blue-l)':'#F3F4F6'};color:${q.scope==='EI Bank'?'#065F46':q.scope==='school'||q.scope==='School'?'#1D4ED8':'#374151'}">${q.scope==='private'?'🔒 Private':q.scope==='school'||q.scope==='School'?'🏫 School':'✅ EI'}</span>
+          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);background:${q.scope==='System Bank'?'var(--green-l)':q.scope==='school'||q.scope==='School'?'var(--blue-l)':'#F3F4F6'};color:${q.scope==='System Bank'?'#065F46':q.scope==='school'||q.scope==='School'?'#1D4ED8':'#374151'}">${q.scope==='private'?'🔒 Private':q.scope==='school'||q.scope==='School'?'🏫 School':'✅ System'}</span>
         </div>
         ${q._blockItem && typeof txBankStatusSummary === 'function' ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;align-items:center">${txBankStatusSummary(q.id)}</div>` : ''}
         ${hasPsy ? `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:5px 0 1px;margin-bottom:6px;border-top:1px dashed var(--border)">${discrimHtml}${diffDeltaHtml}${adminHtml}<span style="font-size:10.5px;color:var(--muted);font-style:italic">${ps.lastUsed||''}</span></div>` : ''}

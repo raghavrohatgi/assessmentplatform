@@ -128,7 +128,7 @@ function _txEmptyMirror(src) {
 /* ── AI stub — produces a marked-up draft.
    For prototype: tags each text block with a language banner so it's obvious the
    translator must replace it. Math + image blocks shared (language-agnostic).
-   Production target: Azure Translator / GPT-4o mini via Ei AI service. */
+   Production target: Azure Translator / GPT-4o mini via System AI service. */
 function txStubAITranslate(src, targetLang) {
   const tag = `<span style="background:#FEF9E7;border:1px dashed #F59E0B;padding:1px 6px;border-radius:3px;font-size:11px;color:#92400E;font-weight:600">${mcqLanguageNative(targetLang)} AI draft</span>`;
   const _xt = (surf) => ({

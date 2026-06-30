@@ -1,7 +1,7 @@
 /* ══ HOME — TEACHER ══ */
 function renderHome() {
   try {
-  if(isEIAdmin()){renderEIHome();document.getElementById('screen-ei-home').classList.add('active');document.getElementById('screen-home').classList.remove('active');return;}
+  if(isSystemAdmin()){renderSystemHome();document.getElementById('screen-system-home').classList.add('active');document.getElementById('screen-home').classList.remove('active');return;}
   if(isSchoolAdmin()){renderSchoolHome();document.getElementById('screen-school-home').classList.add('active');document.getElementById('screen-home').classList.remove('active');return;}
   if(isStudent()){renderStudentHome();document.getElementById('screen-student-home').classList.add('active');document.getElementById('screen-home').classList.remove('active');return;}
 

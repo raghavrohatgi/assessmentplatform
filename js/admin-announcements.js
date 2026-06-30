@@ -311,7 +311,7 @@ function resolveReaderName(uid){
   const s = S.students.find(x => x.id === uid);
   if (s) return {name: s.name, sub: `Student · ${s.section}`, initials: s.initials || s.name.split(' ').map(p=>p[0]).join(''), color: s.color || '#6B7280', fg: '#fff'};
   if (uid === 'admin-nita') return {name: 'Nita Kapoor', sub: 'School Admin', initials: 'NK', color: 'var(--blue-l)', fg: '#1D4ED8'};
-  if (uid === 'admin-priya') return {name: 'Priya Mathur', sub: 'EI Admin', initials: 'PM', color: 'var(--green-l)', fg: '#065F46'};
+  if (uid === 'admin-priya') return {name: 'Priya Mathur', sub: 'System Admin', initials: 'PM', color: 'var(--green-l)', fg: '#065F46'};
   if (uid === 'tch-principal') return {name: 'Anil Verma', sub: 'Principal · Teacher', initials: 'AV', color: 'var(--coral-l)', fg: 'var(--coral-d)'};
   // Legacy derived key (e.g. "teacher::Raghav Rohatgi") — show as-is
   return {name: uid, sub: '(legacy reader key)', initials: '?', color: 'var(--bg)', fg: 'var(--muted)'};

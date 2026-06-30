@@ -39,12 +39,12 @@ function renderSchoolHome(){
       // Live aggregates over S.questions and S.tests — replaces the prior
       // hard-coded "312 · 3 · 3 sections" placeholder with real counts.
       const schoolBank = (S.questions||[]).filter(q => q.scope === 'school' && !q.retired).length;
-      const eiBankPool = (S.questions||[]).filter(q => q.scope === 'ei'    && !q.retired).length;
+      const eiBankPool = (S.questions||[]).filter(q => q.scope === 'system'    && !q.retired).length;
       const liveCount = liveAcrossSchool.length;
       const liveSections = new Set(liveAcrossSchool.map(t => t.grade).filter(Boolean)).size || liveCount;
       const teachersToday = S.teachers.filter(t=>t.last==='Today'||t.last==='Just added').length;
       return `<div class="stats-row c5">
-        <div onclick="navTo('bank')" style="cursor:pointer" class="stat-card blue"><div class="stat-icon">📚</div><div class="stat-val">${schoolBank}</div><div class="stat-lbl">School Bank</div><div class="stat-sub">+${eiBankPool} EI shared</div></div>
+        <div onclick="navTo('bank')" style="cursor:pointer" class="stat-card blue"><div class="stat-icon">📚</div><div class="stat-val">${schoolBank}</div><div class="stat-lbl">School Bank</div><div class="stat-sub">+${eiBankPool} System shared</div></div>
         <div onclick="navTo('teachers')" style="cursor:pointer" class="stat-card green"><div class="stat-icon">🟢</div><div class="stat-val">${liveCount}</div><div class="stat-lbl">Live Tests</div><div class="stat-sub">${liveCount ? `across ${liveSections} section${liveSections===1?'':'s'}` : 'none right now'}</div></div>
         <div onclick="navTo('teachers')" style="cursor:pointer" class="stat-card coral"><div class="stat-icon">👩‍🏫</div><div class="stat-val">${S.teachers.length}</div><div class="stat-lbl">Teachers</div><div class="stat-sub">${teachersToday} active today</div></div>
         <div onclick="navTo('students-admin')" style="cursor:pointer" class="stat-card blue"><div class="stat-icon">🎓</div><div class="stat-val">${S.students.filter(s=>s.status!=='graduated').length}</div><div class="stat-lbl">Students</div><div class="stat-sub">${(S.sections||[]).filter(sec=>!sec.archived).length} active sections</div></div>
@@ -99,7 +99,7 @@ function fmtAssignment(a){
 }
 
 function rolePill(role){
-  const colors = {teacher:'var(--coral-l)|var(--coral-d)|👩‍🏫', school_admin:'var(--blue-l)|#1D4ED8|🛡️', ei_admin:'var(--green-l)|#065F46|⚙️', student:'var(--purple-l)|#5B21B6|🎓', parent:'#FEF3C7|#92400E|👪'};
+  const colors = {teacher:'var(--coral-l)|var(--coral-d)|👩‍🏫', school_admin:'var(--blue-l)|#1D4ED8|🛡️', system_admin:'var(--green-l)|#065F46|⚙️', student:'var(--purple-l)|#5B21B6|🎓', parent:'#FEF3C7|#92400E|👪'};
   const [bg,fg,ic] = (colors[role]||'var(--bg)|var(--text-2)|·').split('|');
   return `<span style="background:${bg};color:${fg};font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap">${ic} ${roleLabel(role)}</span>`;
 }
@@ -319,7 +319,7 @@ function _scopeChipHTML(scope){
     private: {bg:'#F3F4F6', fg:'#374151', ic:'🔒', label:'Private'},
     school:  {bg:'var(--blue-l)', fg:'#1D4ED8', ic:'🏫', label:'School'},
     group:   {bg:'#FDE68A', fg:'#92400E', ic:'🏢', label:'Group'},
-    ei:      {bg:'var(--green-l)', fg:'#065F46', ic:'⚙️', label:'EI'},
+    system:  {bg:'var(--green-l)', fg:'#065F46', ic:'⚙️', label:'System'},
   };
   const m = map[scope] || {bg:'var(--bg)', fg:'var(--text-2)', ic:'·', label:scope||'—'};
   return `<span style="background:${m.bg};color:${m.fg};padding:2px 8px;border-radius:var(--r-pill);font-weight:700">${m.ic} ${m.label}</span>`;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mindspark</title>
+<title>Assessment Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23F47C57'/><text y='22' x='6' font-size='20' font-family='Arial' font-weight='bold' fill='white'>M</text></svg>">
@@ -121,7 +121,7 @@
         <div class="tab-bar">
           <div class="tab active" onclick="switchBankTab('mine',this)">My Questions <span style="font-size:11px;color:var(--muted)" id="bank-mine-count">(47)</span></div>
           <div class="tab" onclick="switchBankTab('school',this)">School Bank <span style="font-size:11px;color:var(--muted)">(312)</span></div>
-          <div class="tab" onclick="switchBankTab('ei',this)">EI Bank <span style="font-size:11px;color:var(--muted)">(2,847)</span></div>
+          <div class="tab" onclick="switchBankTab('system',this)">System Bank <span style="font-size:11px;color:var(--muted)">(2,847)</span></div>
         </div>
         <div class="filter-bar">
           <div class="search-box"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="bank-search" placeholder="Search questions…" oninput="filterBank()"></div>
@@ -305,9 +305,9 @@
         <div id="school-reports-root"></div>
       </div>
 
-      <!-- SCREEN: ei-home -->
-      <div class="screen" id="screen-ei-home">
-        <div id="ei-home-root"></div>
+      <!-- SCREEN: system-home -->
+      <div class="screen" id="screen-system-home">
+        <div id="system-home-root"></div>
       </div>
 
       <!-- SCREEN: flags -->
@@ -318,20 +318,20 @@
         <div id="flags-root"></div>
       </div>
 
-      <!-- SCREEN: ei-bank -->
-      <div class="screen" id="screen-ei-bank">
+      <!-- SCREEN: system-bank -->
+      <div class="screen" id="screen-system-bank">
         <div class="page-hdr">
-          <div><div class="page-title">EI Question Bank</div><div class="page-sub">2,847 questions across all grades and subjects</div></div>
+          <div><div class="page-title">System Question Bank</div><div class="page-sub">2,847 questions across all grades and subjects</div></div>
         </div>
-        <div id="ei-bank-root"></div>
+        <div id="system-bank-root"></div>
       </div>
 
-      <!-- SCREEN: ei-groups -->
-      <div class="screen" id="screen-ei-groups">
+      <!-- SCREEN: system-groups -->
+      <div class="screen" id="screen-system-groups">
         <div class="page-hdr">
-          <div><div class="page-title">Groups & Schools</div><div class="page-sub">Oversight surface for school chains, Ei-curated networks, and boards</div></div>
+          <div><div class="page-title">Groups & Schools</div><div class="page-sub">Oversight surface for school chains, System-curated networks, and boards</div></div>
         </div>
-        <div id="ei-groups-root"></div>
+        <div id="system-groups-root"></div>
       </div>
 
       <!-- SCREEN: test-detail -->
@@ -703,7 +703,7 @@
 <div class="toast" id="toast-el"><span id="toast-text"></span></div>
 
 <!-- Proto badge -->
-<div class="proto-badge">🎨 Mindspark System · v1.0</div>
+<div class="proto-badge">🎨 Assessment Platform · v1.0</div>
 
 <!-- Scripts — load order matters: state first, ui second, then screens, init last -->
 <script src="js/state.js"></script>
@@ -727,7 +727,7 @@
 <script src="js/psychometrics.js"></script>
 <script src="js/results.js"></script>
 <script src="js/admin-school.js"></script>
-<script src="js/admin-ei.js"></script>
+<script src="js/admin-system.js"></script>
 <script src="js/admin-students.js"></script>
 <script src="js/admin-sections.js"></script>
 <script src="js/admin-activity-log.js"></script>

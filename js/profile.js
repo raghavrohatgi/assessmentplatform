@@ -4,7 +4,7 @@
    Adapts to the user's roles:
      - Teacher    → assignments, activity this month
      - School Admin → school summary
-     - EI Admin   → platform summary
+     - System Admin   → platform summary
      - Student    → section, roll no, recent results
      - Dual role  → both blocks render in order
    Read-only by design — edits go through the existing teacher/student CRUD
@@ -26,7 +26,7 @@ function renderProfile(){
     ${teacherRec ? profileTeacherHtml(teacherRec) : ''}
     ${studentRec ? profileStudentHtml(studentRec) : ''}
     ${roles.includes('school_admin') ? profileSchoolAdminHtml() : ''}
-    ${roles.includes('ei_admin') ? profileEIAdminHtml() : ''}
+    ${roles.includes('system_admin') ? profileEIAdminHtml() : ''}
     ${profileFooterHtml()}
   `;
 }
@@ -157,12 +157,12 @@ function profileEIAdminHtml(){
     <div class="card" style="margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <div style="font-family:var(--head);font-size:14px;font-weight:800">⚙️ Platform Administration</div>
-        <button class="btn btn-ghost btn-sm" onclick="navTo('ei-home')">Go to EI Home →</button>
+        <button class="btn btn-ghost btn-sm" onclick="navTo('system-home')">Go to System Home →</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
         ${[
           ['Feature Flags', (S.flags||[]).length, '🔒', 'flags'],
-          ['EI Bank', '2,847', '✅', 'ei-bank'],
+          ['System Bank', '2,847', '✅', 'system-bank'],
         ].map(([l,v,ic,target]) => `<div onclick="navTo('${target}')" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;cursor:pointer;transition:all .12s" onmouseover="this.style.borderColor='var(--coral)'" onmouseout="this.style.borderColor='var(--border)'"><div style="font-size:18px;margin-bottom:4px">${ic}</div><div style="font-family:var(--head);font-size:18px;font-weight:800">${v}</div><div style="font-size:10px;color:var(--text-2);font-weight:700;text-transform:uppercase;letter-spacing:.05em">${l}</div></div>`).join('')}
       </div>
     </div>`;

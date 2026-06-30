@@ -11,7 +11,7 @@ const BP_SCOPES = [
   {id:'private', label:'Private — only me'},
   {id:'school',  label:'School — visible to my school'},
   {id:'group',   label:'Group — visible to my school group'},
-  {id:'shared',  label:'Shared — Ei-wide'},
+  {id:'shared',  label:'Shared — System-wide'},
 ];
 const BP_SHARING_MODELS = [
   {id:'direct-copy',   label:'Direct copy',     desc:'Consumers fork an independent copy. Source and copy diverge after fork.'},
@@ -129,7 +129,7 @@ function bpSharedCard(t){
 }
 
 function bpScopeChip(scope){
-  const map = {private:'PRIVATE', school:'SCHOOL', group:'GROUP', shared:'EI-WIDE'};
+  const map = {private:'PRIVATE', school:'SCHOOL', group:'GROUP', shared:'SYSTEM-WIDE'};
   return map[scope] || (scope || '').toUpperCase();
 }
 
@@ -248,7 +248,7 @@ const BP_BANK_SOURCES = [
   {id:'private', label:'My private bank',  hint:'Questions I authored'},
   {id:'school',  label:'School bank',      hint:'Curated by school admin'},
   {id:'group',   label:'Group bank',       hint:'Curated by group admin'},
-  {id:'ei',      label:'Ei content bank',  hint:'Programme content'},
+  {id:'system',      label:'System content bank',  hint:'Programme content'},
 ];
 const BP_ANCHOR_SETS = [
   {id:'none',     label:'No anchor pinning'},
@@ -463,7 +463,7 @@ function bpScopeNote(scope){
     private: 'Only you can see this blueprint. Bloom is optional on cells.',
     school:  'Visible to everyone in your school. Bloom is mandatory on every cell.',
     group:   'Visible to every school in your group. Bloom mandatory; group-managed sharing available.',
-    shared:  'Visible Ei-wide. Bloom mandatory on every cell.',
+    shared:  'Visible System-wide. Bloom mandatory on every cell.',
   };
   return notes[scope] || '';
 }

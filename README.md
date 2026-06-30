@@ -1,4 +1,4 @@
-# Mindspark Assessment System — Prototype
+# Assessment Platform Assessment System — Prototype
 
 ## How to Open
 
@@ -18,7 +18,7 @@ Double-click: system/index.html
 ## What's Built
 
 ### Login Page (`index.html`)
-- Three persona cards — click to enter as Teacher, School Admin, or EI Admin
+- Three persona cards — click to enter as Teacher, School Admin, or System Admin
 - Role is stored in `sessionStorage` and determines the entire app experience
 - No role switcher visible after login
 
@@ -31,7 +31,7 @@ Double-click: system/index.html
 | **My Tests** | Sidebar · My Tests | Pipeline kanban (Draft→Ready→Scheduled→Live→Evaluating→Done), list view toggle, filters |
 | **Create a Test** | Sidebar · Create a Test | 6-step wizard: Test type → Audience → Topics → Build method → Schedule → Review |
 | **My Templates** | Sidebar · My Templates | Saved template cards + school templates, "Use in New Test" CTA |
-| **Question Bank** | Sidebar · Question Bank | My Questions / School Bank / EI Bank tabs, working search + filters |
+| **Question Bank** | Sidebar · Question Bank | My Questions / School Bank / System Bank tabs, working search + filters |
 | **Results & Analysis** | Sidebar · Results | Class avg, score distribution, **per-student table with clickable drill-down**, topics heatmap, question analysis |
 | **My Students** | Sidebar · My Students | Class roster grid, click any student → history + topic accuracy + teacher notes |
 
@@ -43,12 +43,12 @@ Double-click: system/index.html
 | **Approvals** | Scope promotion queue — Approve / Reject per question |
 | **School Reports** | Cross-class performance comparison |
 
-#### EI Admin View (Priya Mathur)
+#### System Admin View (Priya Mathur)
 | Screen | What's there |
 |---|---|
 | **Home** | Programme banner (groups, schools, students, live tests), alert for toggled flags |
 | **Feature Flags** | Full flag table — click status badge to cycle Enabled → Disabled → Hidden |
-| **EI Bank** | Question stats, bilingual gap callout, question list |
+| **System Bank** | Question stats, bilingual gap callout, question list |
 
 ---
 
@@ -60,7 +60,7 @@ Double-click: system/index.html
 | Click a student card in My Students | Opens student detail (history, topic accuracy, teacher notes) |
 | Complete Create a Test wizard | Test added to My Tests pipeline in the correct stage |
 | Approve a promotion in Approvals | Card fades out, toast confirms |
-| Cycle a feature flag (EI Admin) | Status updates live in the table |
+| Cycle a feature flag (System Admin) | Status updates live in the table |
 | Sign out | Clears session, returns to login |
 | Browser back button | Works — hash routing is active |
 
@@ -72,7 +72,7 @@ Double-click: system/index.html
 |---|---|---|
 | Raghav Rohatgi | Teacher · Grade 5 Maths | index.html → Teacher card |
 | Nita Kapoor | School Admin | index.html → Admin card |
-| Priya Mathur | EI Admin | index.html → EI Admin card |
+| Priya Mathur | System Admin | index.html → System Admin card |
 
 ---
 

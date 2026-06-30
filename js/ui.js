@@ -122,10 +122,10 @@ const SCREEN_META = {
   announcements:{label:'Announcements',parent:'school-home'},
   'my-announcements':{label:'Announcements',parent:null},
   profile:{label:'My Profile',parent:null},
-  'ei-home':{label:'Home',parent:null},
-  flags:{label:'Feature Flags',parent:'ei-home'},
-  'ei-bank':{label:'EI Bank',parent:'ei-home'},
-  'ei-groups':{label:'Groups & Schools',parent:'ei-home'},
+  'system-home':{label:'Home',parent:null},
+  flags:{label:'Feature Flags',parent:'system-home'},
+  'system-bank':{label:'System Bank',parent:'system-home'},
+  'system-groups':{label:'Groups & Schools',parent:'system-home'},
   'test-detail':{label:'Test Detail',parent:'my-tests'},
   'eval-queue':{label:'Evaluation Queue',parent:'home'},
   'create-template':{label:'Blueprint Builder',parent:'templates'},
@@ -172,10 +172,10 @@ function navTo(id) {
     profile: renderProfile,
     approvals: renderApprovals,
     'school-reports': renderSchoolReports,
-    'ei-home': renderEIHome,
+    'system-home': renderSystemHome,
     flags: renderFlags,
-    'ei-bank': renderEIBank,
-    'ei-groups': renderEIGroups,
+    'system-bank': renderSystemBank,
+    'system-groups': renderSystemGroups,
     'create-test': initCreateTest,
     'create-question': renderCreateQuestion,
     'translate': renderTranslate,
@@ -202,7 +202,7 @@ window.addEventListener('popstate', e => {
 });
 
 function getDefaultScreen() {
-  if (isEIAdmin())     return 'ei-home';
+  if (isSystemAdmin())     return 'system-home';
   if (isSchoolAdmin()) return 'school-home';
   if (isStudent())     return 'student-home';
   return 'home'; // teacher (and fallback)
@@ -241,14 +241,14 @@ function renderSidebar() {
 
   let nav = '';
   const navIcon = name => `<span class="nav-icon">${icon(name,16)}</span>`;
-  if (isEIAdmin()) {
+  if (isSystemAdmin()) {
     nav = `
-      <div class="nav-item active" data-screen="ei-home" onclick="navTo('ei-home')">${navIcon('home')} Home</div>
+      <div class="nav-item active" data-screen="system-home" onclick="navTo('system-home')">${navIcon('home')} Home</div>
       <div class="sidebar-section">Programme</div>
       <div class="nav-item" data-screen="school-reports" onclick="navTo('school-reports')">${navIcon('bar-chart')} Programme Reports</div>
-      <div class="nav-item" data-screen="ei-groups" onclick="navTo('ei-groups')">${navIcon('building')} Groups & Schools</div>
+      <div class="nav-item" data-screen="system-groups" onclick="navTo('system-groups')">${navIcon('building')} Groups & Schools</div>
       <div class="sidebar-section">Platform</div>
-      <div class="nav-item" data-screen="ei-bank" onclick="navTo('ei-bank')">${navIcon('database')} EI Bank<span class="nav-badge">2847</span></div>
+      <div class="nav-item" data-screen="system-bank" onclick="navTo('system-bank')">${navIcon('database')} System Bank<span class="nav-badge">2847</span></div>
       <div class="nav-item" data-screen="flags" onclick="navTo('flags')">${navIcon('flag')} Feature Flags<span class="nav-badge">${S.flags.length}</span></div>
     `;
   } else if (isSchoolAdmin()) {
@@ -316,7 +316,7 @@ function renderSidebar() {
   sb.innerHTML = `
     <div class="sidebar-logo">
       <div class="sidebar-logo-mark">M</div>
-      <div><div class="sidebar-logo-text">Mindspark</div><div class="sidebar-logo-sub">${user.school}</div></div>
+      <div><div class="sidebar-logo-text">Assessment Platform</div><div class="sidebar-logo-sub">${user.school}</div></div>
     </div>
     ${nav}
     <div class="sidebar-footer">

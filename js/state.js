@@ -4,7 +4,7 @@ const ROLES = {
   SCHOOL_ADMIN: 'school_admin',
   GROUP_ADMIN:  'group_admin',
   GCA:          'gca',           // Group Curriculum Admin — required for group-managed blueprints (ctp-02 §2.6)
-  EI_ADMIN:     'ei_admin',
+  SYSTEM_ADMIN:     'system_admin',
   STUDENT:      'student',
   PARENT:       'parent',
   TRANSLATOR:   'translator', // can review/approve AI-drafted translations; can coexist with teacher
@@ -29,23 +29,23 @@ function isTeacher(){     return hasRole(ROLES.TEACHER); }
 function isSchoolAdmin(){ return hasRole(ROLES.SCHOOL_ADMIN); }
 function isGroupAdmin(){  return hasRole(ROLES.GROUP_ADMIN); }
 function isGCA(){         return hasRole(ROLES.GCA); }
-function isEIAdmin(){     return hasRole(ROLES.EI_ADMIN); }
+function isSystemAdmin(){     return hasRole(ROLES.SYSTEM_ADMIN); }
 function isStudent(){     return hasRole(ROLES.STUDENT); }
 function isParent(){      return hasRole(ROLES.PARENT); }
 function isTranslator(){  return hasRole(ROLES.TRANSLATOR); }
-function canTranslate(){  return isTeacher() || isTranslator() || isSchoolAdmin() || isEIAdmin(); }
+function canTranslate(){  return isTeacher() || isTranslator() || isSchoolAdmin() || isSystemAdmin(); }
 // Primary role for default landing. Honours user.primaryRole when set
 // (multi-role users can override via the topbar role-switcher); falls back
-// to the precedence order ei_admin > group_admin > gca > school_admin > teacher > student > parent.
+// to the precedence order system_admin > group_admin > gca > school_admin > teacher > student > parent.
 function primaryRole(){
   if (user.primaryRole && hasRole(user.primaryRole)) return user.primaryRole;
-  for (const r of [ROLES.EI_ADMIN, ROLES.GROUP_ADMIN, ROLES.GCA, ROLES.SCHOOL_ADMIN, ROLES.TEACHER, ROLES.STUDENT, ROLES.PARENT]) {
+  for (const r of [ROLES.SYSTEM_ADMIN, ROLES.GROUP_ADMIN, ROLES.GCA, ROLES.SCHOOL_ADMIN, ROLES.TEACHER, ROLES.STUDENT, ROLES.PARENT]) {
     if (hasRole(r)) return r;
   }
   return ROLES.TEACHER;
 }
 function roleLabel(r){
-  return {teacher:'Teacher', school_admin:'School Admin', group_admin:'Group Admin', gca:'Group Curriculum Admin', ei_admin:'EI Admin', student:'Student', parent:'Parent', translator:'Translator'}[r] || r;
+  return {teacher:'Teacher', school_admin:'School Admin', group_admin:'Group Admin', gca:'Group Curriculum Admin', system_admin:'System Admin', student:'Student', parent:'Parent', translator:'Translator'}[r] || r;
 }
 
 function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
@@ -280,7 +280,7 @@ if (!S.templates) S.templates = [
       {chapterId:'ncert-m5-ch5', topic:'HCF, LCM & Factors',   subtopic:'', bloom:'Apply',      diff:'Medium', type:'MCQ', marks:1, count:5},
     ],
     qCount:25, mix:'Easy 16% / Med 64% / Hard 20%', topics:['Ch 3: Fractions','Ch 4: Geometry','Ch 5: Numbers'], timesUsed:2, lastUsed:'May 5',
-    bankSources:['private','school','ei'], bilingualRequired:true, anchorSet:'none', crossGrade:'on-grade',
+    bankSources:['private','school','system'], bilingualRequired:true, anchorSet:'none', crossGrade:'on-grade',
     version:3, versions:[
       {version:1, ts:Date.parse('2026-04-05'), author:'Raghav Rohatgi', note:'Initial draft', snapshot:{name:'Monthly Test — NCERT Grade 5 Maths', qCount:20, mix:'Easy 25% / Med 60% / Hard 15%', cells:[]}},
       {version:2, ts:Date.parse('2026-04-22'), author:'Raghav Rohatgi', note:'Added Ch 5 cells after term-2 planning meeting', snapshot:{name:'Monthly Test — NCERT Grade 5 Maths', qCount:22, mix:'Easy 18% / Med 64% / Hard 18%', cells:[]}},
@@ -312,7 +312,7 @@ if (!S.templates) S.templates = [
       {chapterId:'ncert-m5-ch5', topic:'HCF, LCM & Factors',   subtopic:'', bloom:'Analyse',    diff:'Hard',   type:'MCQ', marks:1, count:4},
     ],
     qCount:40, mix:'Easy 25% / Med 45% / Hard 30%', topics:['Ch 3: Fractions','Ch 4: Geometry','Ch 5: Numbers'], timesUsed:0, lastUsed:'—',
-    bankSources:['school','ei'], bilingualRequired:true, anchorSet:'none', crossGrade:'on-grade',
+    bankSources:['school','system'], bilingualRequired:true, anchorSet:'none', crossGrade:'on-grade',
     version:2, versions:[
       {version:1, ts:Date.parse('2026-03-12'), author:'Nita Kapoor', note:'Initial blueprint published', snapshot:{name:'School Quarterly — Grade 5 Maths', qCount:35, mix:'Easy 30% / Med 50% / Hard 20%', cells:[]}},
     ],
@@ -329,7 +329,7 @@ if (!S.templates) S.templates = [
       {chapterId:'ncert-m5-ch5', topic:'HCF, LCM & Factors',   subtopic:'', bloom:'Analyse',    diff:'Hard',   type:'MCQ', marks:1, count:6},
     ],
     qCount:25, mix:'Easy 0% / Med 48% / Hard 52%', topics:['Ch 3: Fractions','Ch 4: Geometry','Ch 5: Numbers'], timesUsed:0, lastUsed:'—',
-    bankSources:['ei'], bilingualRequired:true, anchorSet:'baseline', crossGrade:'on-grade',
+    bankSources:['system'], bilingualRequired:true, anchorSet:'baseline', crossGrade:'on-grade',
     version:4, versions:[
       {version:1, ts:Date.parse('2026-01-08'), author:'Podar Group HQ', note:'First publish to member schools', snapshot:{name:'Group Monthly — Grade 5 Maths', qCount:20, mix:'Easy 10% / Med 60% / Hard 30%', cells:[]}},
       {version:2, ts:Date.parse('2026-02-15'), author:'Podar Group HQ', note:'Bumped Apply cells per group academic council', snapshot:{name:'Group Monthly — Grade 5 Maths', qCount:22, mix:'Easy 5% / Med 55% / Hard 40%', cells:[]}},
@@ -401,7 +401,7 @@ if (!S.questions) S.questions = [
         {testName:'Pop Quiz', date:'Mar 18', pct:64, discrim:0.16, n:28},
       ],
     }},
-  {id:'q5',type:'True/False',stem:'The square root of 144 is 12.',grade:'Grade 5',subject:'Mathematics',topic:'Squares & Roots',diff:'Easy',scope:'ei',version:4,chapterId:'ncert-m5-ch5',tags:[{framework:'NCERT-LO-2017',code:'M5.NS.1'}],
+  {id:'q5',type:'True/False',stem:'The square root of 144 is 12.',grade:'Grade 5',subject:'Mathematics',topic:'Squares & Roots',diff:'Easy',scope:'system',version:4,chapterId:'ncert-m5-ch5',tags:[{framework:'NCERT-LO-2017',code:'M5.NS.1'}],
     psychometrics:{
       administrations:12, observations:340, pValue:0.91, discrimination:0.22,
       schoolBenchmark:0.20, outperformsSchool:true,
@@ -410,7 +410,7 @@ if (!S.questions) S.questions = [
         {label:'FALSE', pct:9,  isCorrect:false, efficiency:'working'},
       ],
       verdict:'keep',
-      verdictReason:'Authored as Easy and behaving like one — 91% correct with acceptable discrimination. Good warm-up item for the EI bank.',
+      verdictReason:'Authored as Easy and behaving like one — 91% correct with acceptable discrimination. Good warm-up item for the System bank.',
       lastUsed:'Apr 30 · Numbers Diagnostic',
       history:[
         {testName:'Numbers Diagnostic', date:'Apr 30', pct:91, discrim:0.22, n:28},
@@ -585,7 +585,7 @@ if (!S.announcements) S.announcements = [
 function announcementVisibleTo(a, u){
   if (!a || !u) return false;
   // Admins always see everything (so they can manage)
-  if ((u.roles||[]).includes('school_admin') || (u.roles||[]).includes('ei_admin')) return true;
+  if ((u.roles||[]).includes('school_admin') || (u.roles||[]).includes('system_admin')) return true;
   if (a.audience.type === 'all') return true;
   if (a.audience.type === 'role') {
     return (a.audience.roles||[]).some(r => (u.roles||[]).includes(r));

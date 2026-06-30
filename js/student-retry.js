@@ -77,7 +77,7 @@ function startTopicPracticeSession(topicName, subject) {
       if (q.topic === topicName) seenStems.add((q.stem || '').trim());
     });
   });
-  // Bank candidates: MCQs on the same topic + subject, school+EI scope
+  // Bank candidates: MCQs on the same topic + subject, school+System scope
   // (private questions aren't available to the student, and we don't have
   // an enrolment-based filter in the prototype — keep scope generous so the
   // happy path actually finds candidates).
@@ -85,7 +85,7 @@ function startTopicPracticeSession(topicName, subject) {
     if ((q.type || '').toUpperCase() !== 'MCQ') return false;
     if (q.topic !== topicName) return false;
     if (subject && q.subject && q.subject !== subject) return false;
-    if (q.scope !== 'school' && q.scope !== 'ei' && q.scope !== 'group') return false;
+    if (q.scope !== 'school' && q.scope !== 'system' && q.scope !== 'group') return false;
     if (seenStems.has((q.stem || '').trim())) return false;
     return true;
   });

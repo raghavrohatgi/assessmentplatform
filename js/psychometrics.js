@@ -416,7 +416,7 @@ function psyOpenItemDetailFromResults(idx){
 function psyPromote(qId, btn){
   const q = S.questions.find(x => x.id === qId);
   if (!q) { toast('Item not found','error'); return; }
-  if (q.scope === 'school' || q.scope === 'ei') { toast('Already in '+q.scope+' bank','info'); return; }
+  if (q.scope === 'school' || q.scope === 'system') { toast('Already in '+q.scope+' bank','info'); return; }
   q.scope = 'school';
   saveState(S);
   if (btn) { btn.textContent = '✓ Submitted'; btn.disabled = true; }
